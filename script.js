@@ -210,7 +210,7 @@ function exportCsv() {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   window.support?.milestone({
     title: "Your school list is ready",
-    text: "This site is free and checks the VA every day. If it saved you some digging, you can buy me a coffee. It goes to me, Alex, and helps me keep it running."
+    text: "This site is free and checks the VA every day. If it saved you some digging, you can leave a tip. It goes to me, Alex, and helps me keep it running."
   });
 }
 
