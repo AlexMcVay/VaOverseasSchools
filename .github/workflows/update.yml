@@ -3,6 +3,7 @@ name: Update schools
 on:
   schedule:
     - cron: "43 10 * * *"   # every day, 10:43 UTC
+    - cron: "17 22 * * *"   # and again, in case GitHub skips one
   workflow_dispatch:
   push:
     paths: [update.py, .github/workflows/update.yml]

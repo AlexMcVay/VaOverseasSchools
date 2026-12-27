@@ -6,6 +6,11 @@
     <title>VA Overseas Schools</title>
     <meta name="description" content="Foreign schools approved for the GI Bill, updated daily from the VA, with United Nations cost of living figures.">
     <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="apple-mobile-web-app-title" content="VA Schools">
 </head>
 <body>
     <header>
@@ -120,5 +125,6 @@
     </footer>
 
     <script src="script.js?v=5"></script>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
