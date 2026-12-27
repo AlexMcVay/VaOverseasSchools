@@ -3,11 +3,13 @@
 Schools and warnings:              VA GI Bill Comparison Tool API
 GI Bill payment limits:            VA Post-9/11 GI Bill rates page
 Cost of living, exchange rates:    UN International Civil Service Commission (ICSC)
+U.S. price levels by place:        Bureau of Economic Analysis regional price parities
+Average single-person spending:    Bureau of Labor Statistics API
 
 If one source fails, its last good numbers stay and the run is marked as failed,
 so GitHub emails the repo owner.
 """
-import datetime, html, io, json, re, sys, time, urllib.request, zipfile
+import csv, datetime, html, io, json, re, sys, time, urllib.request, zipfile
 import openpyxl
 
 API = "https://api.va.gov/v0/gi/institutions/search?type=FOREIGN&page={}"
@@ -75,7 +77,7 @@ def fetch_schools(previous):
             rows[a["facility_code"]] = {
                 "code": a["facility_code"],
                 "name": tidy(a["name"]),
-                "city": tidy(a.get("physical_city") or a.get("city")),
+                "city": re.sub(r" On\b", " ON", tidy(a.get("physical_city") or a.get("city"))),
                 "country": tidy(country),
                 "degree": {"4": "4-year", "2": "2-year"}.get(str(a.get("highest_degree")), str(a.get("highest_degree") or "")),
                 "students": a.get("student_count") or 0,
@@ -212,6 +214,45 @@ def fetch_costs(countries, previous):
     return {"asOf": stamp, "ratesAsOf": f"{MONTHS[fx_month - 1]} {fx_year}", "countries": result}
 
 
+# ---------------------------------------------------------------- U.S. prices
+
+def fetch_us(previous):
+    """What prices are like around the U.S., so a visitor's own spending can be compared with New York City"""
+    places, year = {}, None
+    for area in ("SARPP", "MARPP"):
+        z = zipfile.ZipFile(io.BytesIO(get(f"https://apps.bea.gov/regional/zip/{area}.zip")))
+        name = next(n for n in z.namelist() if re.match(area + r"_(STATE|MSA)_.*\.csv$", n))
+        rows = csv.DictReader(io.StringIO(z.read(name).decode("latin-1")))
+        year = rows.fieldnames[-1]
+        group = places.setdefault(area, {})
+        for r in rows:
+            try:
+                if (r["LineCode"] or "").strip() == "1" and r["GeoName"]:
+                    group[re.sub(r"\s*(\(.*?\)|\*)", "", r["GeoName"]).strip()] = round(float(r[year]), 1)
+            except ValueError:
+                pass  # "(NA)"
+    states, metros = places["SARPP"], places["MARPP"]
+    states.pop("United States", None)
+    metros.pop("United States", None)
+    metros = {n: v for n, v in metros.items() if ", " in n}
+    nyc = next(v for n, v in metros.items() if n.startswith("New York-"))
+    if len(states) < 51 or len(metros) < 300 or not year.isdigit():
+        raise ValueError(f"U.S. price table changed: {len(states)} states, {len(metros)} metros")
+    # This figure changes once a year, and the BLS limits requests from shared
+    # addresses like GitHub's, so a refusal just means using the last one.
+    average, average_year = previous.get("average", 4207), previous.get("averageYear", "2025")
+    try:
+        found = json.loads(get("https://api.bls.gov/publicAPI/v1/timeseries/data/CXUTOTALEXPLB0502M", tries=1))["Results"]
+        found = found[0] if isinstance(found, list) else found
+        spend = max(found["series"][0]["data"], key=lambda d: d["year"])
+        value = round(float(spend["value"].replace(",", "")) / 12)
+        if 2000 < value < 12000:
+            average, average_year = value, spend["year"]
+    except Exception as e:
+        print("Average spending not refreshed:", repr(e))
+    return {"year": year, "nyc": nyc, "states": states, "metros": metros, "average": average, "averageYear": average_year}
+
+
 def month_number(stamp):
     m, y = stamp.split()
     return int(y) * 12 + MONTHS.index(m) + 1
@@ -247,6 +288,7 @@ def main():
     new["checked"] = dict(old.get("checked", {}))
     step("schools", schools)
     step("rates", lambda: new.update(rates=fetch_rates(old)))
+    step("us", lambda: new.update(us=fetch_us(old.get("us", {}))))
     if new.get("schools"):
         step("un", costs)
     if new.get("schools"):

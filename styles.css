@@ -28,26 +28,47 @@ h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .panel ul { margin: 0; padding-left: 20px; }
 .panel li { margin-bottom: 8px; }
 
-.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
-.filters label { font-weight: 600; }
-.filters input, .filters select {
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: start; }
+.fields label { font-weight: 600; }
+.fields small { display: block; margin-top: 4px; color: var(--minor); font-weight: 400; }
+.fields input, .fields select {
   display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px;
-  border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--text); font: inherit;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--text); font: inherit; font-weight: 400;
 }
-.filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 14px; }
+.money { position: relative; display: block; }
+.money::before { content: "$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 400; }
+.fields .money input { padding-left: 26px; }
+#calculator .intro { margin-bottom: 14px; }
+.result { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 28px; margin: 20px 0 14px; padding: 16px 0; border-block: 2px solid var(--line); }
+.result strong, .result span, .result small { display: block; }
+.result strong { font-size: 1.55rem; line-height: 1.2; }
+.result small { color: var(--minor); }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; margin-top: 14px; }
+.filter-row button { margin-left: auto; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input, #schools input { width: 22px; height: 22px; margin: 0; accent-color: var(--button); }
+.bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -24px 0 24px; padding: 12px 16px; background: var(--main); color: #ecf0f1; }
+#picked { margin-right: auto; font-weight: 600; }
+.phone-only { display: none; }
 button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 6px; background: var(--button); color: #fff; font: inherit; cursor: pointer; }
 button:hover { background: #174d73; }
+button.quiet { background: transparent; color: inherit; border: 1px solid currentColor; }
+button.quiet:hover { background: rgb(127 150 170 / .25); }
+button:disabled { opacity: .5; cursor: default; }
+[hidden] { display: none !important; }
 #count { margin: 0 0 10px; font-weight: 600; }
 
 table { width: 100%; margin-bottom: 24px; border-collapse: collapse; background: var(--panel); }
 th { position: sticky; top: 0; z-index: 1; padding: 12px; background: var(--main); color: #ecf0f1; text-align: left; vertical-align: top; line-height: 1.3; }
 th small { font-weight: 400; }
 td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-td:first-child { width: 38%; }
+td:nth-child(2) { width: 34%; }
 tbody tr:nth-child(even) { background: var(--stripe); }
 .school { font-weight: 600; }
 .minor { color: var(--minor); font-size: .9rem; }
 .number { font-size: 1.15rem; font-weight: 600; }
+.left { color: light-dark(#1b6b3a, #86d8a4); }
+.short { color: light-dark(#a3271b, #ffa698); }
 .flag { margin-top: 6px; font-size: .92rem; }
 .flag summary { cursor: pointer; font-weight: 600; }
 .flag p { margin: 4px 0 0; }
@@ -58,13 +79,18 @@ footer a { color: #b9dcf5; }
 
 @media (max-width: 760px) {
   .container { padding: 14px; }
-  .filters { grid-template-columns: 1fr; }
+  .fields { grid-template-columns: 1fr; }
+  .filter-row button { margin-left: 0; }
+  .phone-only { display: flex; }
+  .bar { padding: 6px 12px; }
+  .bar #picked { font-size: .92rem; }
+  .bar button { padding: 8px 12px; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody, tr, td { display: block; }
   table { background: none; }
   tbody tr, tbody tr:nth-child(even) { margin-bottom: 14px; padding: 8px 16px; border-radius: 8px; background: var(--panel); }
   td { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 9px 0; }
-  td:first-child { display: block; width: auto; }
+  td:nth-child(2) { display: block; width: auto; }
   td:last-child { border-bottom: 0; }
-  td:not(:first-child)::before { content: attr(data-label); color: var(--minor); }
+  td:not(:nth-child(2))::before { content: attr(data-label); color: var(--minor); }
 }

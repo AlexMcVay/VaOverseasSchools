@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VA Overseas Schools</title>
     <meta name="description" content="Foreign schools approved for the GI Bill, updated daily from the VA, with United Nations cost of living figures.">
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
     <header>
@@ -15,40 +15,87 @@
     </header>
 
     <main class="container">
-        <section id="rates" class="panel" hidden>
-            <h2>What the Post-9/11 GI Bill pays at a foreign school</h2>
-            <p><strong id="tuition"></strong> a year at most for tuition and fees, and <strong id="housing"></strong> a month at most for housing, <span id="rate-dates"></span>. Your own amount depends on your eligibility. <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA rates page</a></p>
-        </section>
+        <form id="calculator" class="panel" onsubmit="return false">
+            <h2>What would it cost you?</h2>
+            <p class="intro">Fill this in and every school below shows an estimate for you. It starts with <span id="average-note">average numbers</span>.</p>
+            <div class="fields">
+                <label>Monthly spending now
+                    <span class="money"><input type="number" id="spending" min="0" step="50" inputmode="numeric"></span>
+                    <small>Rent, food, everything. Leave out tuition.</small>
+                </label>
+                <label>Where you live now
+                    <select id="place"><option value="">U.S. average</option></select>
+                    <small>So we can compare prices.</small>
+                </label>
+                <label>GI Bill percentage
+                    <select id="tier">
+                        <option value="100">100%</option><option value="90">90%</option><option value="80">80%</option>
+                        <option value="70">70%</option><option value="60">60%</option><option value="50">50%</option>
+                        <option value="0">I won't get housing money</option>
+                    </select>
+                    <small>Post-9/11, from your Certificate of Eligibility.</small>
+                </label>
+                <label>Course load
+                    <select id="load">
+                        <option value="100">Full time</option><option value="90">90%</option><option value="80">80%</option>
+                        <option value="70">70%</option><option value="60">60%</option><option value="0">Half time or less</option>
+                    </select>
+                    <small>Housing money needs more than half time.</small>
+                </label>
+                <label>Other monthly money
+                    <span class="money"><input type="number" id="income" min="0" step="50" inputmode="numeric" placeholder="0"></span>
+                    <small>Disability pay, savings, a job.</small>
+                </label>
+            </div>
+            <div id="result" class="result" role="status"></div>
+            <p id="rates" class="minor" hidden>The VA pays foreign schools up to <span id="tuition"></span> a year for tuition and fees, and up to <span id="housing"></span> a month for housing while you are in school, <span id="rate-dates"></span>. <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA rates page</a></p>
+        </form>
 
-        <section class="panel" aria-label="Filter schools">
-            <div class="filters">
+        <section class="panel" aria-labelledby="filter-title">
+            <h2 id="filter-title">Find schools</h2>
+            <div class="fields">
                 <label>Search
                     <input type="search" id="search-filter" placeholder="School, city or country">
                 </label>
                 <label>Country
                     <select id="country-filter"><option value="">All countries</option></select>
                 </label>
+                <label>Most per month
+                    <span class="money"><input type="number" id="max-cost" min="0" step="100" inputmode="numeric" placeholder="Any"></span>
+                </label>
+                <label>Degree level
+                    <select id="degree-filter"><option value="">Any</option></select>
+                </label>
                 <label>Sort by
                     <select id="sort">
                         <option value="name">School name</option>
                         <option value="country">Country</option>
-                        <option value="cost">Cost of living, lowest first</option>
+                        <option value="cost">Lowest cost</option>
                         <option value="students">Most GI Bill students</option>
                     </select>
                 </label>
             </div>
             <div class="filter-row">
-                <button id="reset-filters" type="button">Reset filters</button>
+                <label class="check"><input type="checkbox" id="affordable"> Fits my money</label>
+                <label class="check"><input type="checkbox" id="has-students"> Has GI Bill students now</label>
+                <label class="check"><input type="checkbox" id="only-selected"> Only my selected schools</label>
+                <button id="reset-filters" type="button" class="quiet">Reset filters</button>
             </div>
         </section>
 
         <p id="count" role="status"></p>
         <table id="schools">
             <thead>
-                <tr><th scope="col">School</th><th scope="col">Location</th><th scope="col">Cost of living<br><small>New York City = 100</small></th><th scope="col">Exchange rate</th><th scope="col">GI Bill students</th></tr>
+                <tr><th scope="col"><input type="checkbox" id="select-all" aria-label="Select all schools shown"></th><th scope="col">School</th><th scope="col">Location</th><th scope="col">Estimated cost a month</th><th scope="col">After housing money and other income</th><th scope="col">GI Bill students</th></tr>
             </thead>
             <tbody></tbody>
         </table>
+        <div class="bar">
+            <span id="picked">None selected</span>
+            <label class="check phone-only"><input type="checkbox" id="select-all-phone"> Select all shown</label>
+            <button id="clear" type="button" class="quiet" hidden>Clear</button>
+            <button id="export" type="button">Export CSV</button>
+        </div>
 
         <section class="panel">
             <h2>Recently added schools</h2>
@@ -60,7 +107,9 @@
             <ul>
                 <li><strong>Always check with the VA before you enroll.</strong> Each program has to be approved, not just the school. Every school name here links to its VA page.</li>
                 <li>Schools, warnings and student counts come from the <a href="https://www.va.gov/education/gi-bill-comparison-tool/">VA GI Bill Comparison Tool</a>. This page checks it every day.</li>
-                <li>Cost of living comes from the <a href="https://icsc.un.org/Home/DataRPI">retail price index</a> of the UN's International Civil Service Commission. It compares prices for UN staff in one city per country with New York City, so treat it as a guide. Local people may spend differently, and other cities in the country can cost more or less.</li>
+                <li><strong>The estimate</strong> takes what you spend now, adjusts it for prices where you live (<a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">U.S. Bureau of Economic Analysis</a>), then for prices in the country you pick (UN). It assumes you'd live the way you do now. It leaves out tuition, flights, visas, insurance and moving.</li>
+                <li>What you type stays in this browser. It isn't sent anywhere.</li>
+                <li>The UN price figures come from the <a href="https://icsc.un.org/Home/DataRPI">retail price index</a> of the UN's International Civil Service Commission. It compares prices for UN staff in one city per country with New York City, so treat it as a guide. Local people may spend differently, and other cities in the country can cost more or less.</li>
                 <li>Exchange rates are the <a href="https://icsc.un.org/Home/DataPostAdjustment">UN's monthly rates</a>, not what a bank will give you.</li>
             </ul>
         </section>
@@ -70,6 +119,6 @@
         <p>Made by <a href="https://alexmcvay.icu/">Alex McVay</a>. See the source code on <a href="https://github.com/AlexMcVay/VaOverseasSchools">GitHub</a>. Not affiliated with the VA or the UN. GI Bill® is a registered trademark of the U.S. Department of Veterans Affairs.</p>
     </footer>
 
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
