@@ -1,7 +1,7 @@
 // Lets the site be installed and open without a connection.
 // Always tries the network first, so visitors get the newest version when online.
-const CACHE = "va-schools-1";
-const START = ["./", "styles.css?v=5", "script.js?v=5", "data.json"];
+const CACHE = "va-schools-2";
+const START = ["./", "styles.css?v=6", "script.js?v=6", "data.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled(START.map(url => cache.add(url)))).then(() => self.skipWaiting()));
