@@ -1,186 +1,70 @@
 :root {
-    /* New Enhanced Color Palette */
-    --main-color: #2c3e50;          /* Midnight Blue - Headers, footers */
-    --main-hover-color: #3a506b;    /* Slightly Lighter Midnight Blue - Hover for main elements */
-    --secondary-color: #ffffff;       /* White - Content cards, table backgrounds */
-    --background-color: #f4f6f8;      /* Alice Blue/Very Light Cool Gray - Page background */
-    
-    /* Adjusted accent for better contrast with white text on buttons */
-    --accent-color: #2980b9;        /* Belize Hole (was #3498db) - Buttons, interactive highlights */
-    --hover-color: #1f6698;         /* Darker Belize Hole (was #2980b9) - Hover for accent elements */
-
-    /* Text Colors */
-    --text-on-background: #34495e;  /* Wet Asphalt - General text on page background */
-    --text-on-main: #ecf0f1;        /* Clouds (Soft White) - Text on main-color (e.g., header, footer) */
-    --text-on-secondary: #34495e;   /* Wet Asphalt - Text on secondary-color (e.g., inside cards) */
-    --text-on-accent: #ffffff;        /* White - Text on accent-color buttons for better contrast */
-
-    /* UI Element Colors */
-    --border-color: #d1d5db;        /* Cool Gray 300 - Input borders, dividers */
-    --row-hover-color: #e9eff3;      /* Light Blueish Gray - Table row hover */
-    --even-row-color: #e9ecef;       /* Gray 200 - Table row striping */
+  color-scheme: light dark;
+  --main: light-dark(#2c3e50, #17232f);
+  --page: light-dark(#f4f6f8, #10181f);
+  --panel: light-dark(#ffffff, #1a2631);
+  --stripe: light-dark(#eef2f5, #1f2d3a);
+  --text: light-dark(#2f4254, #dbe5ec);
+  --minor: light-dark(#5a6b7b, #9fb1bf);
+  --link: light-dark(#1f6698, #7fc1ee);
+  --button: #1f6698;
+  --line: light-dark(#c3ccd4, #3b4d5c);
 }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
+header { padding: 26px 20px; background: var(--main); color: #ecf0f1; text-align: center; }
+header p { max-width: 62ch; margin: 8px auto 0; }
+h1 { margin: 0; line-height: 1.15; }
+h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.fresh { font-weight: 600; }
+.fresh.stale { padding: 8px 14px; border-radius: 6px; background: #fff1c9; color: #4a3500; }
 
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--background-color);
-    margin: 0;
-    /* padding: 20px; Removed to let .container handle content spacing */
-}
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.panel { margin-bottom: 20px; padding: 18px 20px; border-radius: 8px; background: var(--panel); }
+.panel p { margin: 0; }
+.panel ul { margin: 0; padding-left: 20px; }
+.panel li { margin-bottom: 8px; }
 
-header {
-    background-color: var(--main-color);
-    color: var(--text-on-main);
-    padding: 1rem;
-    text-align: center;
-    margin-bottom: 20px; /* Added for spacing */
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.filters label { font-weight: 600; }
+.filters input, .filters select {
+  display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--text); font: inherit;
 }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 14px; }
+button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 6px; background: var(--button); color: #fff; font: inherit; cursor: pointer; }
+button:hover { background: #174d73; }
+#count { margin: 0 0 10px; font-weight: 600; }
 
-/* Removed generic div styling; style specific divs with classes or IDs */
-/* div { ... } */
- 
-.container { /* Changed from 'container' element selector */
-    max-width: 1200px; /* Center content and limit width */
-    margin: 20px auto; /* Top/bottom margin, auto left/right for centering */
-    padding: 20px;     /* Padding inside the container */
- }
- 
-#filter-container {
-    margin-bottom: 20px;
-    padding: 15px;
-    background-color: var(--secondary-color);
-    border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
+table { width: 100%; margin-bottom: 24px; border-collapse: collapse; background: var(--panel); }
+th { position: sticky; top: 0; z-index: 1; padding: 12px; background: var(--main); color: #ecf0f1; text-align: left; vertical-align: top; line-height: 1.3; }
+th small { font-weight: 400; }
+td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { width: 38%; }
+tbody tr:nth-child(even) { background: var(--stripe); }
+.school { font-weight: 600; }
+.minor { color: var(--minor); font-size: .9rem; }
+.number { font-size: 1.15rem; font-weight: 600; }
+.flag { margin-top: 6px; font-size: .92rem; }
+.flag summary { cursor: pointer; font-weight: 600; }
+.flag p { margin: 4px 0 0; }
 
-#filter-container input[type="text"],
-#filter-container select {
-    padding: 8px 12px;
-    flex-grow: 1; /* Allow input/select to take available space in flex group */
-    border: 1px solid var(--border-color); /* Use a more visible border color */
-    border-radius: 4px;
-    font-size: 1rem;
-    /* margin-bottom: 10px; Removed as .filter-group handles bottom margin */
-}
+footer { padding: 22px 20px; background: var(--main); color: #ecf0f1; text-align: center; }
+footer p { max-width: 80ch; margin: 0 auto; }
+footer a { color: #b9dcf5; }
 
-.filter-group {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-}
-
-.filter-label {
-    font-weight: 600;
-    min-width: 100px;
-}
-
-.filter-controls button {
-    padding: 8px 15px;
-    background-color: var(--accent-color);
-    color: var(--text-on-accent); /* Changed for better contrast on new accent color */
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background-color 0.3s ease;
-}
-.filter-controls button:hover {
-    background-color: var(--hover-color);
-}
-
-table {
-    width: 100%;
-    max-width: none;
-    border-collapse: collapse;
-    background-color: var(--secondary-color);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-th {
-    background-color: var(--main-color);
-    color: var(--text-on-main);
-    padding: 12px;
-    text-align: left;
-    position: sticky;
-    top: 0;
-    cursor: pointer;
-    position: relative;
-}
-
-th:hover {
-    background-color: var(--main-hover-color); /* Use hover specific to main color elements */
-}
-
-/* Sort indicators */
-th::after {
-    content: "";
-    position: absolute;
-    right: 8px;
-    color: var(--text-on-main);
-    opacity: 0.5;
-}
-
-th[data-sort="asc"]::after {
-    content: "↑";
-    opacity: 1;
-}
-
-th[data-sort="desc"]::after {
-    content: "↓";
-    opacity: 1;
-}
-
-td {
-    padding: 10px;
-    border-bottom: 1px solid var(--border-color); /* Use a more defined border color */
-}
-
-tr:nth-child(even) {
-    background-color: var(--even-row-color); /* Use dedicated color for row striping */
-}
-
-tr:hover {
-    background-color: var(--row-hover-color);
-}
-
-.loading-message, .error-message {
-    padding: 20px;
-    text-align: center;
-    font-style: italic;
-    background: var(--secondary-color);
-    border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.error-message {
-    color: var(--accent-color);
-}
-
-/* Hide rows that don't match filter */
-tr.filtered {
-    display: none;
-}
-
-footer {
-    background-color: var(--main-color);
-    color: var(--text-on-main);
-    text-align: center;
-    padding: 1.5rem 1rem;
-    margin-top: 30px; /* Space above the footer */
-}
-
-footer p {
-    margin: 0.5rem 0;
-}
-
-footer a {
-    color: var(--text-on-main); /* Use text-on-main for footer links, consistent with footer text */
-    text-decoration: underline;
-}
-footer a:hover {
-    color: var(--accent-color); /* Accent color for hover, makes it pop */
-    text-decoration: none;
+@media (max-width: 760px) {
+  .container { padding: 14px; }
+  .filters { grid-template-columns: 1fr; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, td { display: block; }
+  table { background: none; }
+  tbody tr, tbody tr:nth-child(even) { margin-bottom: 14px; padding: 8px 16px; border-radius: 8px; background: var(--panel); }
+  td { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 9px 0; }
+  td:first-child { display: block; width: auto; }
+  td:last-child { border-bottom: 0; }
+  td:not(:first-child)::before { content: attr(data-label); color: var(--minor); }
 }

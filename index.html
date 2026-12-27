@@ -1,48 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>VA OCONUS Schools</title>
-        
-        <link rel="stylesheet" href="styles.css">
-    </head>
-    <body>
-        <!-- TODO:add #2 data to navigation -->
-        <header>
-            <h1> VA Overseas Schools </h1>
-            <h2> A tool to show OCONUS Schools  approved by the VA</h2>
-            
-        </header>
-        
-        <main class="container">
-            <div id="filter-container">
-                <h3>Filter Schools</h3>
-                <div class="filter-group">
-                    <label class="filter-label" for="search-filter">Search:</label>
-                    <input type="text" id="search-filter" placeholder="Search by any column...">
-                </div>
-                <div class="filter-group">
-                    <label class="filter-label" for="country-filter">Country:</label>
-                    <select id="country-filter">
-                        <option value="">All Countries</option>
-                        <!-- Countries will be populated dynamically -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VA Overseas Schools</title>
+    <meta name="description" content="Foreign schools approved for the GI Bill, updated daily from the VA, with United Nations cost of living figures.">
+    <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+    <header>
+        <h1>VA Overseas Schools</h1>
+        <p>Schools outside the U.S. approved for the GI Bill, with what it costs to live there.</p>
+        <p id="freshness" class="fresh">Loading the latest list…</p>
+    </header>
+
+    <main class="container">
+        <section id="rates" class="panel" hidden>
+            <h2>What the Post-9/11 GI Bill pays at a foreign school</h2>
+            <p><strong id="tuition"></strong> a year at most for tuition and fees, and <strong id="housing"></strong> a month at most for housing, <span id="rate-dates"></span>. Your own amount depends on your eligibility. <a href="https://www.va.gov/education/benefit-rates/post-9-11-gi-bill-rates/">VA rates page</a></p>
+        </section>
+
+        <section class="panel" aria-label="Filter schools">
+            <div class="filters">
+                <label>Search
+                    <input type="search" id="search-filter" placeholder="School, city or country">
+                </label>
+                <label>Country
+                    <select id="country-filter"><option value="">All countries</option></select>
+                </label>
+                <label>Sort by
+                    <select id="sort">
+                        <option value="name">School name</option>
+                        <option value="country">Country</option>
+                        <option value="cost">Cost of living, lowest first</option>
+                        <option value="students">Most GI Bill students</option>
                     </select>
-                </div>
-                <div class="filter-controls">
-                    <button id="reset-filters">Reset Filters</button>
-                </div>
+                </label>
             </div>
-            
-            <div id="notebook-output-container">
-                <p class="loading-message">Loading content from notebook...</p>
+            <div class="filter-row">
+                <button id="reset-filters" type="button">Reset filters</button>
             </div>
-        </main>
-        
-        <footer>
-            <p> Made by <a noopener="noopener" href="http://www.AlexMcVay.icu" target="_blank">AlexMcVay</a>. See the source code on <a noopener="noopener" href="https://github.com/AlexMcVay/VaOverseasSchools" target="_blank">GitHub</a> and the data at <a noopener="noopener" href="https://www.kaggle.com/code/alyamcvay/overseas-scools" target="_blank">Kaggle</a></p>
-        </footer>
-        
-        <script src="script.js"></script>
-    </body>
+        </section>
+
+        <p id="count" role="status"></p>
+        <table id="schools">
+            <thead>
+                <tr><th scope="col">School</th><th scope="col">Location</th><th scope="col">Cost of living<br><small>New York City = 100</small></th><th scope="col">Exchange rate</th><th scope="col">GI Bill students</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <section class="panel">
+            <h2>Recently added schools</h2>
+            <div id="added"></div>
+        </section>
+
+        <section class="panel">
+            <h2>About these numbers</h2>
+            <ul>
+                <li><strong>Always check with the VA before you enroll.</strong> Each program has to be approved, not just the school. Every school name here links to its VA page.</li>
+                <li>Schools, warnings and student counts come from the <a href="https://www.va.gov/education/gi-bill-comparison-tool/">VA GI Bill Comparison Tool</a>. This page checks it every day.</li>
+                <li>Cost of living comes from the <a href="https://icsc.un.org/Home/DataRPI">retail price index</a> of the UN's International Civil Service Commission. It compares prices for UN staff in one city per country with New York City, so treat it as a guide. Local people may spend differently, and other cities in the country can cost more or less.</li>
+                <li>Exchange rates are the <a href="https://icsc.un.org/Home/DataPostAdjustment">UN's monthly rates</a>, not what a bank will give you.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Made by <a href="https://alexmcvay.icu/">Alex McVay</a>. See the source code on <a href="https://github.com/AlexMcVay/VaOverseasSchools">GitHub</a>. Not affiliated with the VA or the UN. GI Bill® is a registered trademark of the U.S. Department of Veterans Affairs.</p>
+    </footer>
+
+    <script src="script.js?v=4"></script>
+</body>
 </html>
